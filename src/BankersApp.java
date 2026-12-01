@@ -26,7 +26,7 @@ public class BankersApp extends JFrame {
     private final Random random = new Random();
 
     public BankersApp() {
-        super("Banker's Algorithm | PT101 Topic 5");
+        super("Banker's Algorithm");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1060, 800);
         setMinimumSize(new Dimension(800, 650));
@@ -40,7 +40,7 @@ public class BankersApp extends JFrame {
         JLabel title = new JLabel("BANKER'S ALGORITHM  |  DEADLOCK AVOIDANCE");
         title.setFont(new Font("SansSerif", Font.BOLD, 19));
         title.setForeground(Color.WHITE);
-        JLabel subtitle = new JLabel("PT 101  •  Topic 5  •  Enter totals, randomize matrices, and check safety");
+        JLabel subtitle = new JLabel("Enter totals, randomize matrices, and check safety");
         subtitle.setForeground(new Color(213, 224, 238));
         header.add(title, BorderLayout.NORTH);
         header.add(subtitle, BorderLayout.SOUTH);
