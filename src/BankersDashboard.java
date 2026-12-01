@@ -69,7 +69,12 @@ public class BankersDashboard extends JFrame {
     private final Field procField = new Field(6, "e.g. 5");
     private final Field resField = new Field(6, "e.g. 3");
     private Field[] totalFields;
-    private final JPanel totalsPanel = new JPanel(new BorderLayout());
+    private final JPanel totalsPanel = new JPanel(new BorderLayout()) {
+    private static final long serialVersionUID = 1L;
+    @Override public Dimension getMaximumSize() {
+        return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+    }
+};
     private JTable allocTable, maxTable;
 
     private final JPanel matricesHolder = new JPanel(new BorderLayout());
@@ -89,8 +94,9 @@ public class BankersDashboard extends JFrame {
     public BankersDashboard() {
         super("OhSome");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1260, 840);
-        setMinimumSize(new Dimension(1020, 700));
+        Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        setSize(Math.min(1260, screen.width), Math.min(840, screen.height));
+        setMinimumSize(new Dimension(Math.min(960, screen.width), Math.min(600, screen.height)));
         setLocationRelativeTo(null);
         getContentPane().setBackground(BG);
         setLayout(new BorderLayout());
@@ -158,12 +164,13 @@ public class BankersDashboard extends JFrame {
     }
 
     private JComponent buildSidebar() {
-        Card card = new Card(new BorderLayout(0, 12));
-        card.setBorder(new EmptyBorder(20, 20, 20, 24));
+        Card card = new Card(new BorderLayout());
+        card.setBorder(new EmptyBorder(16, 16, 16, 18));
         card.setPreferredSize(new Dimension(318, 0));
 
-        JPanel col = new JPanel();
+        ScrollColumn col = new ScrollColumn();
         col.setOpaque(false);
+        col.setBorder(new EmptyBorder(4, 4, 4, 6));
         col.setLayout(new BoxLayout(col, BoxLayout.Y_AXIS));
 
         col.add(stepTitle(1, "System size"));
@@ -206,8 +213,21 @@ public class BankersDashboard extends JFrame {
         calcBtn.setEnabled(false);
         clearBtn.setEnabled(false);
 
-        card.add(col, BorderLayout.NORTH);
-        card.add(buildTip(), BorderLayout.SOUTH);
+        col.add(Box.createVerticalStrut(20));
+        col.add(Box.createVerticalGlue());
+        JComponent tip = buildTip();
+        tip.setAlignmentX(Component.LEFT_ALIGNMENT);
+        tip.setMaximumSize(new Dimension(Integer.MAX_VALUE, tip.getPreferredSize().height));
+        col.add(tip);
+
+        JScrollPane scroll = new JScrollPane(col,
+            ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+            ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(null);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        card.add(scroll, BorderLayout.CENTER);
         return card;
     }
 
@@ -1035,6 +1055,18 @@ public class BankersDashboard extends JFrame {
         @Override public void insertUpdate(DocumentEvent e) { r.run(); }
         @Override public void removeUpdate(DocumentEvent e) { r.run(); }
         @Override public void changedUpdate(DocumentEvent e) { r.run(); }
+    }
+
+    static class ScrollColumn extends JPanel implements Scrollable {
+    private static final long serialVersionUID = 1L;
+    @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
+    @Override public int getScrollableUnitIncrement(Rectangle r, int o, int d) { return 16; }
+    @Override public int getScrollableBlockIncrement(Rectangle r, int o, int d) { return 64; }
+    @Override public boolean getScrollableTracksViewportWidth() { return true; }
+    @Override public boolean getScrollableTracksViewportHeight() {
+        return getParent() instanceof JViewport
+            && getParent().getHeight() > getPreferredSize().height;
+    }
     }
 
     /** White rounded panel with a soft shadow. */
